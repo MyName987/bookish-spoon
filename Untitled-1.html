@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WWW.MIRPURAJK.COM - DLIMS</title>
+    <style>
+        :root { --green: #1b5e20; --yellow: #ffeb3b; --blue: #0d47a1; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background-color: #f4f4f4; }
+        
+        header { 
+            background: var(--green); color: var(--yellow); 
+            padding: 15px; text-align: center; font-size: 26px; 
+            font-weight: bold; border-bottom: 5px solid var(--yellow);
+        }
+
+        /* Search Bar Section */
+        .search-area { background: var(--blue); padding: 30px; text-align: center; color: white; }
+        .search-area input { padding: 12px; width: 280px; border-radius: 5px; border: none; }
+        .btn-search { 
+            background: var(--yellow); color: var(--blue); padding: 12px 30px; 
+            border: none; font-weight: bold; cursor: pointer; border-radius: 5px; 
+        }
+
+        /* Result Card */
+        #resultDisplay { 
+            display: none; max-width: 600px; margin: 20px auto; 
+            background: white; border-radius: 10px; overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .res-header { background: var(--green); color: var(--yellow); padding: 10px; text-align: center; }
+        .res-body { display: flex; padding: 20px; gap: 20px; }
+        .res-photo { width: 120px; height: 140px; border: 2px solid #ccc; object-fit: cover; }
+        .res-info { flex: 1; line-height: 1.6; }
+
+        /* Admin Section */
+        .admin-panel { 
+            max-width: 500px; margin: 40px auto; background: white; 
+            padding: 20px; border-radius: 10px; border: 2px solid var(--green);
+        }
+        .admin-title { color: var(--green); font-weight: bold; margin-bottom: 15px; text-align: center; }
+        .input-group { margin-bottom: 10px; text-align: left; }
+        .input-group label { display: block; font-size: 12px; font-weight: bold; color: #555; }
+        .input-group input, .input-group select { width: 100%; padding: 8px; box-sizing: border-box; }
+        
+        .btn-save { 
+            background: var(--green); color: var(--yellow); width: 100%; 
+            padding: 12px; border: none; font-weight: bold; cursor: pointer; margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<header>WWW.MIRPURAJK.COM</header>
+
+<div class="search-area">
+    <h2>LICENSE VERIFICATION</h2>
+    <input type="text" id="qCnic" placeholder="Enter CNIC (e.g. 82101...)">
+    <button class="btn-search" onclick="doSearch()">SEARCH</button>
+</div>
+
+<!-- Search Result Display -->
+<div id="resultDisplay">
+    <div class="res-header">VERIFIED LICENSE INFORMATION</div>
+    <div class="res-body">
+        <img id="viewPhoto" class="res-photo" src="" alt="Photo">
+        <div class="res-info">
+            <div id="resData"></div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-panel">
+    <div class="admin-title">ADMIN CONTROL PANEL</div>
+    
+    <div id="lockScreen">
+        <input type="password" id="adminKey" placeholder="Enter Admin Password" style="width:100%; padding:10px;">
+        <button class="btn-save" onclick="unlock()">LOGIN ADMIN</button>
+    </div>
+
+    <div id="entryForm" style="display:none;">
+        <div class="input-group">
+            <label>Full Name</label>
+            <input type="text" id="inName">
+        </div>
+        <div class="input-group">
+            <label>Father Name</label>
+            <input type="text" id="inFather">
+        </div>
+        <div class="input-group">
+            <label>CNIC Number</label>
+            <input type="text" id="inCnic">
+        </div>
+        <div class="input-group">
+            <label>License Number</label>
+            <input type="text" id="inLic">
+        </div>
+        <div class="input-group">
+            <label>Category (e.g., LTV, HTV, M/Cycle)</label>
+            <input type="text" id="inCat">
+        </div>
+        <div class="input-group">
+            <label>Issue Date</label>
+            <input type="date" id="inIssue">
+        </div>
+        <div class="input-group">
+            <label>Expiry Date</label>
+            <input type="date" id="inExpiry">
+        </div>
+        <div class="input-group">
+            <label>User Photo (Upload)</label>
+            <input type="file" id="inPhoto" accept="image/*" onchange="encodeImage(this)">
+        </div>
+        <input type="hidden" id="photoData">
+        <button class="btn-save" onclick="saveRecord()">SAVE DATA</button>
+    </div>
+</div>
+
+<script>
+    let base64Image = "";
+
+    function unlock() {
+        if(document.getElementById('adminKey').value === "03704128675") {
+            document.getElementById('lockScreen').style.display = 'none';
+            document.getElementById('entryForm').style.display = 'block';
+        } else { alert("Password Galat Hai!"); }
+    }
+
+    // Photo ko text mein convert karne ke liye (taake save ho sake)
+    function encodeImage(el) {
+        let file = el.files[0];
+        let reader = new FileReader();
+        reader.onloadend = function() { base64Image = reader.result; }
+        reader.readAsDataURL(file);
+    }
+
+    function saveRecord() {
+        let db = JSON.parse(localStorage.getItem('mirpurDB')) || [];
+        let record = {
+            name: document.getElementById('inName').value,
+            father: document.getElementById('inFather').value,
+            cnic: document.getElementById('inCnic').value,
+            lic: document.getElementById('inLic').value,
+            cat: document.getElementById('inCat').value,
+            issue: document.getElementById('inIssue').value,
+            expiry: document.getElementById('inExpiry').value,
+            photo: base64Image
+        };
+
+        db.push(record);
+        localStorage.setItem('mirpurDB', JSON.stringify(db));
+        alert("Data Admin mein save ho gaya!");
+        location.reload(); // Refresh to clear form
+    }
+
+    function doSearch() {
+        let q = document.getElementById('qCnic').value;
+        let db = JSON.parse(localStorage.getItem('mirpurDB')) || [];
+        let found = db.find(x => x.cnic === q);
+        let display = document.getElementById('resultDisplay');
+
+        if(found) {
+            display.style.display = 'block';
+            document.getElementById('viewPhoto').src = found.photo || "";
+            document.getElementById('resData').innerHTML = `
+                <b>Name:</b> ${found.name}<br>
+                <b>Father Name:</b> ${found.father}<br>
+                <b>CNIC:</b> ${found.cnic}<br>
+                <b>License No:</b> ${found.lic}<br>
+                <b>Category:</b> ${found.cat}<br>
+                <b>Issue Date:</b> ${found.issue}<br>
+                <b>Expiry Date:</b> ${found.expiry}<br>
+                <span style="color:green; font-weight:bold;">Status: VALID</span>
+            `;
+        } else {
+            alert("Record nahi mila! Sahi CNIC enter karen.");
+            display.style.display = 'none';
+        }
+    }
+</script>
+
+</body>
+</html>
